@@ -30,7 +30,7 @@ public class StepTest {
 
         assertEquals(StepType.MARK_SORTED, step.type());
         assertEquals(4, step.a());
-        assertEquals(0, step.b());
+        assertEquals(Step.UNUSED_B, step.b());
     }
 
     @Test
@@ -48,7 +48,7 @@ public class StepTest {
 
         assertEquals(StepType.PASS_START, step.type());
         assertEquals(2, step.a());
-        assertEquals(0, step.b());
+        assertEquals(Step.UNUSED_B, step.b());
     }
 
     @Test
@@ -57,7 +57,7 @@ public class StepTest {
 
         assertEquals(StepType.PIVOT, step.type());
         assertEquals(3, step.a());
-        assertEquals(0, step.b());
+        assertEquals(Step.UNUSED_B, step.b());
     }
 
     @Test
