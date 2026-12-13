@@ -23,8 +23,8 @@ public record Step(StepType type, int a, int b) {
     }
 
     /** Start pass number a. b is a sentinel (0, unused). */
-    public static Step passStart(int i) {
-        return new Step(StepType.PASS_START, i, 0);
+    public static Step passStart(int number) {
+        return new Step(StepType.PASS_START, number, 0);
     }
 
     /** Set pivot at index a. b is a sentinel (0, unused). */
