@@ -25,13 +25,13 @@ public class ReplayEngine {
     private final int[] working;
     private final List<Step> steps;
 
-    private int currentIndex;
+    private int nextIndex;
 
     public ReplayEngine(int[] original, List<Step> steps) {
         this.original = original.clone();
         this.working = original.clone();
-        this.steps = steps;
-        this.currentIndex = 0;
+        this.steps = List.copyOf(steps);
+        this.nextIndex = 0;
     }
 
     public int[] getCurrentArray() {
@@ -39,16 +39,16 @@ public class ReplayEngine {
     }
 
     public boolean hasNext() {
-        return currentIndex < steps.size();
+        return nextIndex < steps.size();
     }
 
     public Optional<Step> getCurrentStep() {
         // Decision 1: If no steps applied yet, return empty.
-        if (currentIndex == 0) {
+        if (nextIndex == 0) {
             return Optional.empty();
         }
         // Otherwise, return the step we just applied (currentIndex - 1)
-        return Optional.of(steps.get(currentIndex - 1));
+        return Optional.of(steps.get(nextIndex - 1));
     }
 
     public void applyNextStep() {
@@ -57,7 +57,7 @@ public class ReplayEngine {
             throw new IllegalStateException("No more steps to apply");
         }
 
-        Step step = steps.get(currentIndex);
+        Step step = steps.get(nextIndex);
 
         // Apply the step to the working array
         if (step.type() == StepType.SWAP) {
@@ -70,7 +70,7 @@ public class ReplayEngine {
         // COMPARE, MARK_SORTED, etc. are ignored here because they don't change the
         // array
 
-        currentIndex++;
+        nextIndex++;
     }
     // Will add  reset() in the next step
     
