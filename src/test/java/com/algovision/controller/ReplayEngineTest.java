@@ -78,13 +78,18 @@ public class ReplayEngineTest {
     public void sortedPositionsAreRecordedDuringReplay() {
         int[] original = { 3, 1, 2 };
         List<Step> steps = new BubbleSort().sort(original.clone());
-
         ReplayEngine engine = new ReplayEngine(original, steps);
 
+        // Pass 1 ends at step 6 with MARK_SORTED(2)
+        for (int i = 0; i < 6; i++) {
+            engine.applyNextStep();
+        }
+        assertEquals(Set.of(2), engine.getSortedPositions());
+
+        // Finish the replay
         while (engine.hasNext()) {
             engine.applyNextStep();
         }
-
         assertEquals(Set.of(0, 1, 2), engine.getSortedPositions());
     }
 
@@ -106,4 +111,63 @@ public class ReplayEngineTest {
         assertFalse(engine.getCurrentStep().isPresent());
         assertEquals(Set.of(), engine.getSortedPositions());
     }
+
+    @Test
+    public void currentStepEqualsFirstStepAfterOneApply() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = new BubbleSort().sort(original.clone());
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        engine.applyNextStep();
+
+        assertEquals(Optional.of(steps.get(0)), engine.getCurrentStep());
+    }
+
+    @Test
+    public void arrayAfterThreeStepsIsPartiallySorted() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = new BubbleSort().sort(original.clone());
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        engine.applyNextStep(); // 1: PASS_START
+        engine.applyNextStep(); // 2: COMPARE(0,1)
+        engine.applyNextStep(); // 3: SWAP(0,1)
+
+        assertArrayEquals(new int[] { 1, 3, 2 }, engine.getCurrentArray());
+    }
+
+    @Test
+    public void hasNextIsFalseAfterLastStep() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = new BubbleSort().sort(original.clone());
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        while (engine.hasNext()) {
+            engine.applyNextStep();
+        }
+
+        assertFalse(engine.hasNext());
+    }
+
+    @Test
+    public void engineIsInsulatedFromCallerMutations() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = new BubbleSort().sort(original.clone());
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        // 1. Mutate the input array after construction
+        original[0] = 99;
+        // 2. Mutate the input list after construction
+        steps.clear();
+        // 3. Mutate the array returned by getCurrentArray()
+        int[] returned = engine.getCurrentArray();
+        returned[0] = 88;
+
+        // Engine state should still be untouched
+        assertArrayEquals(new int[] { 3, 1, 2 }, engine.getCurrentArray());
+        assertTrue(engine.hasNext());
+        engine.applyNextStep();
+        assertEquals(Optional.of(Step.passStart(1)), engine.getCurrentStep());
+    }
+
 }

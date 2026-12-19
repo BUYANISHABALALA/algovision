@@ -49,24 +49,28 @@ public class ReplayEngine {
         return nextIndex < steps.size();
     }
 
+    /**
+     * Returns empty until the first step is applied, so callers must handle the
+     * no-step case.
+     */
     public Optional<Step> getCurrentStep() {
-        // Decision 1: If no steps applied yet, return empty.
         if (nextIndex == 0) {
             return Optional.empty();
         }
-        // Otherwise, return the step we just applied (nextIndex - 1)
         return Optional.of(steps.get(nextIndex - 1));
     }
 
+    /**
+     * Throws IllegalStateException if no steps remain; failing loudly prevents
+     * silent state corruption.
+     */
     public void applyNextStep() {
-        // Decision 2: Throw if someone tries to apply a step when none are left.
         if (!hasNext()) {
             throw new IllegalStateException("No more steps to apply");
         }
 
         Step step = steps.get(nextIndex);
 
-        // Apply the step to the working array or sorted-positions record
         if (step.type() == StepType.SWAP) {
             int temp = working[step.a()];
             working[step.a()] = working[step.b()];
