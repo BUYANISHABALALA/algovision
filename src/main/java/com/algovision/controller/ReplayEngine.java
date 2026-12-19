@@ -9,18 +9,8 @@ import com.algovision.model.Step;
 import com.algovision.model.StepType;
 
 /**
- * Decision 1: Before any step has been applied, `getCurrentStep()` will return
- * Optional.empty().
- * I chose Optional<Step> over null because it forces the UI to explicitly check
- * if a step exists,
- * avoiding a NullPointerException if the renderer tries to highlight a step
- * before the user hits play.
- * 
- * Decision 2: If a step is applied when none are left, the engine will throw an
- * IllegalStateException.
- * The timer should stop itself before this happens, but if it doesn't, a loud
- * crash is better than
- * silently failing or wrapping around to step 0 and confusing the user.
+ * Replays recorded steps one at a time while tracking the working array and
+ * sorted positions.
  */
 public class ReplayEngine {
     private final int[] original;
