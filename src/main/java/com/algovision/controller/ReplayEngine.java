@@ -1,9 +1,11 @@
 package com.algovision.controller;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import com.algovision.model.Step;
-import java.util.Optional;
 import com.algovision.model.StepType;
 
 /**
@@ -24,6 +26,7 @@ public class ReplayEngine {
     private final int[] original;
     private final int[] working;
     private final List<Step> steps;
+    private final Set<Integer> sortedPositions = new HashSet<>();
 
     private int nextIndex;
 
@@ -38,6 +41,10 @@ public class ReplayEngine {
         return working.clone();
     }
 
+    public Set<Integer> getSortedPositions() {
+        return Set.copyOf(sortedPositions);
+    }
+
     public boolean hasNext() {
         return nextIndex < steps.size();
     }
@@ -47,7 +54,7 @@ public class ReplayEngine {
         if (nextIndex == 0) {
             return Optional.empty();
         }
-        // Otherwise, return the step we just applied (currentIndex - 1)
+        // Otherwise, return the step we just applied (nextIndex - 1)
         return Optional.of(steps.get(nextIndex - 1));
     }
 
@@ -59,19 +66,25 @@ public class ReplayEngine {
 
         Step step = steps.get(nextIndex);
 
-        // Apply the step to the working array
+        // Apply the step to the working array or sorted-positions record
         if (step.type() == StepType.SWAP) {
             int temp = working[step.a()];
             working[step.a()] = working[step.b()];
             working[step.b()] = temp;
         } else if (step.type() == StepType.OVERWRITE) {
             working[step.a()] = step.b();
+        } else if (step.type() == StepType.MARK_SORTED) {
+            sortedPositions.add(step.a());
         }
-        // COMPARE, MARK_SORTED, etc. are ignored here because they don't change the
+        // COMPARE, PASS_START, PIVOT are ignored here because they don't change the
         // array
 
         nextIndex++;
     }
-    // Will add  reset() in the next step
-    
+
+    public void reset() {
+        System.arraycopy(original, 0, working, 0, original.length);
+        sortedPositions.clear();
+        nextIndex = 0;
+    }
 }
