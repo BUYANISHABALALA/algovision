@@ -149,7 +149,7 @@ public class ReplayEngineTest {
         assertFalse(engine.hasNext());
     }
 
-    @Test
+        @Test
     public void engineIsInsulatedFromCallerMutations() {
         int[] original = { 3, 1, 2 };
         List<Step> steps = new BubbleSort().sort(original.clone());
@@ -168,6 +168,56 @@ public class ReplayEngineTest {
         assertTrue(engine.hasNext());
         engine.applyNextStep();
         assertEquals(Optional.of(Step.passStart(1)), engine.getCurrentStep());
+
+        // 4. reset() must restore from its own copy of the original array
+        engine.reset();
+        assertArrayEquals(new int[] { 3, 1, 2 }, engine.getCurrentArray());
+    }
+
+    @Test
+    public void handWrittenOverwriteStepChangesOnePosition() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = List.of(Step.overwrite(1, 9));
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        engine.applyNextStep();
+
+        assertArrayEquals(new int[] { 3, 9, 2 }, engine.getCurrentArray());
+    }
+
+    @Test
+    public void handWrittenSwapStepSwapsTwoPositions() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = List.of(Step.swap(0, 2));
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        engine.applyNextStep();
+
+        assertArrayEquals(new int[] { 2, 1, 3 }, engine.getCurrentArray());
+    }
+
+    @Test
+    public void handWrittenMarkSortedStepTracksPositionWithoutChangingArray() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = List.of(Step.markSorted(1));
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        engine.applyNextStep();
+
+        assertArrayEquals(new int[] { 3, 1, 2 }, engine.getCurrentArray());
+        assertEquals(Set.of(1), engine.getSortedPositions());
+    }
+
+    @Test
+    public void handWrittenCompareStepChangesNothing() {
+        int[] original = { 3, 1, 2 };
+        List<Step> steps = List.of(Step.compare(0, 1));
+        ReplayEngine engine = new ReplayEngine(original, steps);
+
+        engine.applyNextStep();
+
+        assertArrayEquals(new int[] { 3, 1, 2 }, engine.getCurrentArray());
+        assertEquals(Set.of(), engine.getSortedPositions());
     }
 
 }
